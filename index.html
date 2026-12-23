@@ -202,7 +202,7 @@
   <header class="hero">
     <div>
       <h1>Fuji · Клуб роллов v2 — экономика трёх механик</h1>
-      <p>Период акции 01.02–30.04.2027 (89 дн.) · Сайт + МП · Доставка и самовывоз · Обоснованные допущения по БД fuji_new (420 когортных строк)</p>
+      <p>Период акции 01.02–30.04.2027 (89 дн.) · Сайт + МП · Доставка и самовывоз · Расчёт на реальных заказах клиентов Fuji (июнь–ноябрь 2026)</p>
     </div>
     <div class="hero-actions">
       <button class="btn btn-ghost" id="btnCopy">Скопировать ссылку с настройками</button>
@@ -383,7 +383,7 @@
   </section>
 
   <section class="card">
-    <h2 class="sec-title"><span class="sec-num">3</span>Почему выбраны именно такие % прироста — эмпирическое обоснование по БД fuji_new</h2>
+    <h2 class="sec-title"><span class="sec-num">3</span>Откуда взяты проценты роста заказов и среднего чека — простыми словами</h2>
     <div class="assump-grid" id="assumpGrid"></div>
   </section>
 
@@ -594,11 +594,11 @@ function renderAbs(idF, idC, res, nearPool, gapPool) {
   const gapSh = gapPool > 0 ? (res.newOrd / gapPool) : 0;
   const topSh = nearPool > 0 ? (res.dTopEq / nearPool) : 0;
   document.getElementById(idF).innerHTML =
-    `<b>+${fmtInt(res.newOrd)} зак.</b> / 89 дн. (+${fmtInt(res.addOrdMo)}/мес. · +${fmt1(res.addOrdDay)}/дн.)<br/>` +
-    `<span style="color:var(--muted)">${fmtPct(gapSh, 1, false)} от пула опоздавших 15–30 дн. (${fmtInt(gapPool)})</span>`;
+    `<b>+${fmtInt(res.newOrd)} зак.</b> за 89 дн. (+${fmtInt(res.addOrdMo)}/мес. · +${fmt1(res.addOrdDay)}/дн.)<br/>` +
+    `<span style="color:var(--muted)">Это ${fmtPct(gapSh, 1, false)} из ${fmtInt(gapPool)} заказов с паузой 15–30 дн.</span>`;
   document.getElementById(idC).innerHTML =
-    `<b>${fmtRub2(res.dChkRub, true)}/чек</b> · доп. еда <b>${fmtRub(res.dFoodBase, true)}</b><br/>` +
-    `<span style="color:var(--muted)">Экв. ${fmtInt(res.dTopEq)} доборов по 269 ₽ (${fmtPct(topSh, 1, false)} пула)</span>`;
+    `<b>${fmtRub2(res.dChkRub, true)} к чеку</b> · доп. еда <b>${fmtRub(res.dFoodBase, true)}</b><br/>` +
+    `<span style="color:var(--muted)">Как если ${fmtInt(res.dTopEq)} из ${fmtInt(nearPool)} корзин (${fmtPct(topSh, 1, false)}) добавят блюдо за 269 ₽</span>`;
 }
 
 function render() {
@@ -721,30 +721,32 @@ function render() {
   `;
 
   document.getElementById("cmpNote").innerHTML =
-    `<b>Как читать строки охвата гостей:</b> это уникальные люди из активной базы (<b>${fmtInt(rec.guestsTot)} чел.</b> за 89 дн., до прироста от акции), чья непрерывная серия заказов ≥ ${fmtInt(cfg.thr)} ₽ с паузой ≤ ${cfg.intv} дн. дошла до нужного шага. ` +
-    `При подарке со 2-го заказа («Быстрый старт» и «Рекомендуемая») награду видят <b>${fmtInt(rec.guestsR)} чел. (${gPct(rec.guestsR, rec.guestsTot)})</b> — им выдаётся <b>${fmtInt(rec.rollCnt)} порций ½ ролла</b> (на 2-м и каждом следующем заказе серии), а при переносе на 3-й шаг («Накопительный») охват падает в <b>${fmt1(rec.guestsR / Math.max(acc.guestsR, 1))} раза</b> — до <b>${fmtInt(acc.guestsR)} чел. (${gPct(acc.guestsR, acc.guestsTot)})</b>. ` +
-    `До ступени скидки −50% доходят <b>${fmtInt(rec.guestsD)} чел. (${gPct(rec.guestsD, rec.guestsTot)})</b> против <b>${fmtInt(acc.guestsD)} чел. (${gPct(acc.guestsD, acc.guestsTot)})</b> (льготных доставок: <b>${fmtInt(rec.discOrd)}</b> против <b>${fmtInt(acc.discOrd)} шт.</b>; при самовывозе гость числится на ступени, но скидка на доставку = 0 ₽).`;
+    `<b>Простыми словами про охват гостей:</b> из <b>${fmtInt(rec.guestsTot)}</b> участников первый подарок со 2-го заказа («Рекомендуемая» и «Быстрый старт») получают <b>${fmtInt(rec.guestsR)} чел. (${gPct(rec.guestsR, rec.guestsTot)})</b> — всего им выдаётся <b>${fmtInt(rec.rollCnt)} порций ½ ролла</b> (на 2-м и каждом следующем заказе серии). ` +
+    `В «Накопительном» подарок сдвинут на 3-й заказ, поэтому до него доходят только <b>${fmtInt(acc.guestsR)} чел. (${gPct(acc.guestsR, acc.guestsTot)}) — в ${fmt1(rec.guestsR / Math.max(acc.guestsR, 1))} раза меньше</b>. ` +
+    `До скидки −50% на доставку доходят <b>${fmtInt(rec.guestsD)} чел. (${fmtInt(rec.discOrd)} доставок)</b> на 4-м шаге против всего <b>${fmtInt(acc.guestsD)} чел. (${fmtInt(acc.discOrd)} доставок)</b> на 7-м шаге (при самовывозе скидка на доставку = 0 ₽).`;
 
-  // Rationale boxes
+  // Rationale boxes (plain everyday business language, no double plus!)
   const dropPct = rec.guestsTot > 0 ? (rows[0][7] / rec.guestsTot) : 0;
+  const recGapSh = gapPool > 0 ? (rec.newOrd / gapPool) : 0;
+  const recTopSh = nearPool > 0 ? (rec.dTopEq / nearPool) : 0;
   document.getElementById("assumpGrid").innerHTML = `
     <div class="assump-box ok">
-      <span class="assump-tag">Частота: пул 15–30 дн.</span>
-      <h4>${fmtInt(gapPool)} опоздавших повторов</h4>
-      В окне 15–30 дн. после предыдущего заказа лежит <b>${fmtInt(gapPool)} чеков</b> за 89 дн. (${fmtInt(DB.meta.gap_15_21d)} в 15–21 дн. и ${fmtInt(DB.meta.gap_22_30d)} в 22–30 дн.).
-      Подарок ½ ролла на 2-м шаге возвращает ~12% этого пула: <b>+${fmtInt(rec.newOrd)} зак. (+${fmtPct(rec.fPct/100,2,true)})</b>. В «Накопительном» пустой 2-й шаг снижает отклик примерно в 3 раза (+0,40%).
+      <span class="assump-tag">1. Откуда ${fmtPct(rec.fPct/100, 2, true)} к заказам</span>
+      <h4>Гости, которые чуть не уложились в 14 дней</h4>
+      По базе за 3 месяца есть <b>${fmtInt(gapPool)} заказов</b>, когда гость вернулся не за 14 дней, а чуть позже — на 15–30-й день.
+      Обещание ½ ролла уже за 2-й заказ побуждает примерно <b>${fmtPct(recGapSh, 0, false)} таких гостей</b> заказать на пару дней раньше, чтобы не сгорел подарок. Это и даёт <b>+${fmtInt(rec.newOrd)} зак. (${fmtPct(rec.fPct/100, 2, true)} к базе ${fmtInt(rec.ordTot)})</b>.
     </div>
     <div class="assump-box">
-      <span class="assump-tag">Чек: зона 2 200–2 499 ₽</span>
-      <h4>${fmtInt(nearPool)} корзин у порога</h4>
-      За 89 дн. зафиксировано <b>${fmtInt(nearPool)} пред-пороговых чеков</b> (${fmtPct(nearPool / Math.max(rec.ordTot,1), 1, false)} к подходящей базе).
-      Добор 1 блюда за 269 ₽ в 12,1–12,5% этих корзин даёт <b>${fmtRub2(rec.dChkRub, true)}/чек (+${fmtPct(rec.cPct/100,2,true)})</b> без дополнительных подарков на 1-м шаге.
+      <span class="assump-tag">2. Откуда ${fmtPct(rec.cPct/100, 2, true)} к среднему чеку</span>
+      <h4>Корзины на 2 200–2 499 ₽ («чуть не хватило»)</h4>
+      За 3 месяца гости собирают <b>${fmtInt(nearPool)} корзин</b> на сумму 2 200–2 499 ₽ — до порога 2 500 ₽ им не хватает всего одной позиции (<b>~269 ₽</b>).
+      Если <b>${fmtPct(recTopSh, 1, false)} из них (${fmtInt(rec.dTopEq)} зак.)</b> добавят 1 блюдо ради участия в акции, выручка еды вырастет на <b>${fmtRub(rec.dFoodBase, true)}</b> — в среднем по всем чекам это всего <b>${fmtRub2(rec.dChkRub, true)} к чеку (${fmtPct(rec.cPct/100, 2, true)})</b>.
     </div>
     <div class="assump-box warn">
-      <span class="assump-tag">Почему не равные % для всех</span>
-      <h4>Ранний подарок ≠ пустой 2-й шаг</h4>
-      Отсев после 1-го заказа составляет <b>${fmtPct(dropPct, 1, false)}</b> (${fmtInt(rows[0][7])} из ${fmtInt(rec.guestsTot)} гостей).
-      Одинаковые +1,5% / +1,0% для всех вариантов искусственно завышали бы выгоду «Накопительного», где гость ничего не получает за 2-й заказ. В v2 каждый % задан отдельно и привязан к факту БД.
+      <span class="assump-tag">3. Почему у «Накопительного» рост в 3 раза ниже</span>
+      <h4>На 2-м заказе там нет подарка</h4>
+      По факту <b>${fmtPct(dropPct, 1, false)} гостей</b> (${fmtInt(rows[0][7])} из ${fmtInt(rec.guestsTot)} чел.) делают за квартал только 1 заказ. Главная задача акции — вернуть человека именно на <b>2-ю покупку</b>.
+      В «Рекомендуемой» и «Быстром старте» подарок ждёт сразу на 2-м заказе. А в «Накопительном» на 2-м заказе пусто (подарок только с 3-го), поэтому и отклик там заложен втрое ниже (<b>${fmtPct(acc.fPct/100, 2, true)} к заказам и ${fmtPct(acc.cPct/100, 2, true)} к чеку</b>).
     </div>
   `;
 
