@@ -176,6 +176,7 @@
       font-size: 11.1px; line-height: 1.48; font-variant-numeric: tabular-nums; color: var(--text);
     }
     .calc-strip b { color: var(--navy); }
+    .row-sub { display: block; font-size: 10.4px; color: var(--muted); font-weight: 400; line-height: 1.28; margin-top: 1px; }
     .footer { text-align: center; font-size: 10.9px; color: var(--muted); padding: 4px 0 6px; }
     @media (max-width: 1040px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -378,6 +379,7 @@
         <tbody id="cmpBody"></tbody>
       </table>
     </div>
+    <div class="calc-strip" id="cmpNote">Пояснение по охвату гостей загружается…</div>
   </section>
 
   <section class="card">
@@ -698,11 +700,12 @@ function render() {
   }
 
   const pill = (r) => r.np1 > 0 ? '<span class="pill pill-ok">Окупается</span>' : (r.np1 < 0 ? '<span class="pill pill-bad">Убыточна</span>' : '<span class="pill">Ноль</span>');
+  const gPct = (n, tot) => tot > 0 ? fmtPct(n / tot, 1, false) : "0,0%";
 
   document.getElementById("cmpBody").innerHTML = `
     <tr><td>Пороги выдачи (ролл / морс / −50% доставка)</td><td>2 / 3 / 4</td><td>3 / 5 / 7</td><td class="rec-col">2 / ${cfg.recMors === 0 ? "— (нет)" : cfg.recMors} / 4</td></tr>
-    <tr><td>Уникальные гости с 1-м подарком (охват мотивации)</td><td>${fmtInt(fast.guestsR)} чел.</td><td>${fmtInt(acc.guestsR)} чел.</td><td><b>${fmtInt(rec.guestsR)} чел.</b></td></tr>
-    <tr><td>Уникальные гости на уровне со скидкой 50%</td><td>${fmtInt(fast.guestsD)} чел.</td><td>${fmtInt(acc.guestsD)} чел.</td><td>${fmtInt(rec.guestsD)} чел.</td></tr>
+    <tr><td>Уникальные гости с 1-м подарком (охват мотивации)<span class="row-sub">Из ${fmtInt(rec.guestsTot)} участников дошли до шага ½ ролла (≥2 / ≥3 / ≥2) в базовой воронке</span></td><td>${fmtInt(fast.guestsR)} чел. <small style="color:var(--muted)">(${gPct(fast.guestsR, fast.guestsTot)})</small></td><td>${fmtInt(acc.guestsR)} чел. <small style="color:var(--muted)">(${gPct(acc.guestsR, acc.guestsTot)})</small></td><td><b>${fmtInt(rec.guestsR)} чел.</b> <small style="color:var(--teal)">(${gPct(rec.guestsR, rec.guestsTot)})</small></td></tr>
+    <tr><td>Уникальные гости на уровне со скидкой 50%<span class="row-sub">Дошли до шага скидки (≥4 / ≥7 / ≥4); сама скидка применяется только к доставке</span></td><td>${fmtInt(fast.guestsD)} чел. <small style="color:var(--muted)">(${gPct(fast.guestsD, fast.guestsTot)})</small></td><td>${fmtInt(acc.guestsD)} чел. <small style="color:var(--muted)">(${gPct(acc.guestsD, acc.guestsTot)})</small></td><td><b>${fmtInt(rec.guestsD)} чел.</b> <small style="color:var(--teal)">(${gPct(rec.guestsD, rec.guestsTot)})</small></td></tr>
     <tr class="sub-row"><td>Δ чистой прибыли без роста (89 дн.)</td><td class="neg">${fmtRub(fast.np0, true)}</td><td class="neg">${fmtRub(acc.np0, true)}</td><td class="neg">${fmtRub(rec.np0, true)}</td></tr>
     <tr><td>Средняя стоимость подарков / скидки на 1 повтор</td><td>${fmtRub2(fast.costRoll/fast.repOrd + fast.costMors/fast.repOrd)} / ${fmtRub2(-fast.feeD0/fast.repOrd)}</td><td>${fmtRub2(acc.costRoll/acc.repOrd + acc.costMors/acc.repOrd)} / ${fmtRub2(-acc.feeD0/acc.repOrd)}</td><td>${fmtRub2(rec.costRoll/rec.repOrd + rec.costMors/rec.repOrd)} / ${fmtRub2(-rec.feeD0/rec.repOrd)}</td></tr>
     <tr><td>Вклад 1 привлеч. повтора (после налога)</td><td>${fmtRub2(fast.cmIncNet)}</td><td>${fmtRub2(acc.cmIncNet)}</td><td>${fmtRub2(rec.cmIncNet)}</td></tr>
@@ -716,6 +719,11 @@ function render() {
     <tr><td>Безубыточность частотой (0% чека)</td><td>${fast.beOrdCeil!==null?fmtInt(fast.beOrdCeil)+' шт. ('+fmtPct(fast.beOrdPct,2,true)+')':'Нет'}</td><td>${acc.beOrdCeil!==null?fmtInt(acc.beOrdCeil)+' шт. ('+fmtPct(acc.beOrdPct,2,true)+')':'Нет'}</td><td><b>${rec.beOrdCeil!==null?fmtInt(rec.beOrdCeil)+' шт. ('+fmtPct(rec.beOrdPct,2,true)+')':'Нет'}</b></td></tr>
     <tr><td>Безубыточность чеком еды (0% частоты)</td><td>${fast.beChkRub!==null?fmtRub2(fast.beChkRub,true)+' ('+fmtPct(fast.beChkPct,2,true)+')':'Нет'}</td><td>${acc.beChkRub!==null?fmtRub2(acc.beChkRub,true)+' ('+fmtPct(acc.beChkPct,2,true)+')':'Нет'}</td><td><b>${rec.beChkRub!==null?fmtRub2(rec.beChkRub,true)+' ('+fmtPct(rec.beChkPct,2,true)+')':'Нет'}</b></td></tr>
   `;
+
+  document.getElementById("cmpNote").innerHTML =
+    `<b>Как читать строки охвата гостей:</b> это уникальные люди из активной базы (<b>${fmtInt(rec.guestsTot)} чел.</b> за 89 дн., до прироста от акции), чья непрерывная серия заказов ≥ ${fmtInt(cfg.thr)} ₽ с паузой ≤ ${cfg.intv} дн. дошла до нужного шага. ` +
+    `При подарке со 2-го заказа («Быстрый старт» и «Рекомендуемая») награду видят <b>${fmtInt(rec.guestsR)} чел. (${gPct(rec.guestsR, rec.guestsTot)})</b> — им выдаётся <b>${fmtInt(rec.rollCnt)} порций ½ ролла</b> (на 2-м и каждом следующем заказе серии), а при переносе на 3-й шаг («Накопительный») охват падает в <b>${fmt1(rec.guestsR / Math.max(acc.guestsR, 1))} раза</b> — до <b>${fmtInt(acc.guestsR)} чел. (${gPct(acc.guestsR, acc.guestsTot)})</b>. ` +
+    `До ступени скидки −50% доходят <b>${fmtInt(rec.guestsD)} чел. (${gPct(rec.guestsD, rec.guestsTot)})</b> против <b>${fmtInt(acc.guestsD)} чел. (${gPct(acc.guestsD, acc.guestsTot)})</b> (льготных доставок: <b>${fmtInt(rec.discOrd)}</b> против <b>${fmtInt(acc.discOrd)} шт.</b>; при самовывозе гость числится на ступени, но скидка на доставку = 0 ₽).`;
 
   // Rationale boxes
   const dropPct = rec.guestsTot > 0 ? (rows[0][7] / rec.guestsTot) : 0;
